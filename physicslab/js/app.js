@@ -16,11 +16,18 @@
     }
   }
 
+  function scrollToTop() {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }
+
   function setVisibleView(viewName) {
     state.view = viewName;
     document.getElementById('view-home').classList.toggle('hidden', viewName !== 'home');
     document.getElementById('view-lab').classList.toggle('hidden', viewName !== 'lab');
     document.getElementById('view-progress').classList.toggle('hidden', viewName !== 'progress');
+    scrollToTop();
   }
 
   function ensureAnimationLoop() {
@@ -150,6 +157,10 @@
     UI.drawCurrentSim(state);
     UI.updateCanvasDescription(state);
     UI.drawLiveGraph(state);
+    UI.drawLiveGraph(state);
+    scrollToTop();
+    requestAnimationFrame(scrollToTop);
+  
   }
 
   function switchPendulumMode(mode) {

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <title>PhysicsLab — Live Self-Test &amp; Security Report</title>
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="../index.html" class="btn btn-secondary">← Back to PhysicsLab</a>
+      <span class="hero-pill">Automated Verification · Offline</span>
+    </div>
+  </header>
+
+  <main class="main-container section-stack">
+    <section class="panel panel-pad">
+      <h1 class="hero-title">PhysicsLab — Automated Physics &amp; Security Test Report</h1>
+      <p class="hero-desc">
+        Runs all physics formulas, Fun Way challenges, security sanitizers, localStorage schema checks, and localization integrity assertions directly in your browser under a strict Content Security Policy.
+      </p>
+      <div id="report-summary" class="progress-summary-grid" aria-live="polite"></div>
+    </section>
+
+    <section class="panel panel-pad">
+      <h2 class="section-heading">Live Test Results</h2>
+      <div id="report-list" class="quiz-list"></div>
+    </section>
+  </main>
+
+  <script src="../data/translations.js"></script>
+  <script src="../data/quizzes.js"></script>
+  <script src="../js/helpers.js"></script>
+  <script src="../js/state.js"></script>
+  <script src="../js/sims/projectile.js"></script>
+  <script src="../js/sims/ohm.js"></script>
+  <script src="../js/sims/pendulum.js"></script>
+  <script src="../js/sims/foucault.js"></script>
+  <script src="report.js"></script>
+</body>
+</html>

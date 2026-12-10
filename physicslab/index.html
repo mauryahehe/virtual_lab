@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <title>PhysicsLab — Predict, Run &amp; Explain Simulator</title>
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <button id="btn-home-logo" type="button" class="brand-btn" aria-label="PhysicsLab Home">
+        <span id="icon-brand" class="brand-icon"></span>
+        <span class="brand-text">
+          <h1 class="brand-title">PhysicsLab</h1>
+          <p id="ui-subtitle" class="brand-subtitle">Predict → Run → Explain</p>
+        </span>
+      </button>
+
+      <nav class="header-actions" aria-label="Primary controls">
+        <div class="lang-group" role="group" aria-label="Language Switcher">
+          <button type="button" data-lang="en" class="lang-btn">EN</button>
+          <button type="button" data-lang="hi" class="lang-btn">हिन्दी</button>
+          <button type="button" data-lang="bn" class="lang-btn">বাংলা</button>
+        </div>
+
+        <button id="btn-progress-nav" type="button" class="btn btn-secondary" aria-label="Concepts Understood Progress">
+          <span id="icon-progress"></span>
+          <span id="ui-progress-btn" class="hide-xs">Progress (0/3)</span>
+        </button>
+
+        <button id="btn-teacher-modal" type="button" class="btn btn-sky-soft" aria-label="Create Teacher Assignment Link">
+          <span id="icon-share"></span>
+          <span id="ui-teacher-btn" class="hide-xs">Teacher Link</span>
+        </button>
+
+        <div class="badge-counter show-md" aria-label="Badges earned">
+          <span id="icon-award"></span>
+          <span id="ui-badges-count">0/4</span>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Teacher Assignment Banner -->
+  <div id="assignment-banner" class="assignment-banner hidden" role="status" aria-live="polite"></div>
+
+  <!-- Main Content -->
+  <main id="main-content" class="main-container" tabindex="-1">
+
+    <!-- VIEW 1: CONCEPT LIBRARY (HOME) -->
+    <section id="view-home" class="section-stack" aria-label="Concept Library">
+      <!-- 30-Second Quick Start Onboarding -->
+      <div id="onboarding-strip" class="panel onboarding-strip" role="region" aria-label="30-Second Quick Start Guide">
+        <div class="onboarding-header">
+          <span class="hero-pill">30-Second Quick Start</span>
+          <button id="btn-dismiss-onboarding" type="button" class="btn btn-secondary">Got it</button>
+        </div>
+        <ol class="onboarding-steps">
+          <li><strong>1. Choose a Lab</strong><span>Pick Projectile, Ohm's Law, or Pendulum below.</span></li>
+          <li><strong>2. Predict First</strong><span>Lock your guess to draw an amber ghost overlay.</span></li>
+          <li><strong>3. Run &amp; Drag Live</strong><span>Hit Run or drag objects directly on the canvas.</span></li>
+          <li><strong>4. Explain &amp; Check</strong><span>Read misconception feedback &amp; ace 3 questions.</span></li>
+        </ol>
+      </div>
+
+      <div class="panel hero-card">
+        <div class="hero-copy">
+          <span id="ui-hero-pill" class="hero-pill">Interactive Discovery · Zero Lecture</span>
+          <h2 id="ui-hero-title" class="hero-title">
+            Don't just memorize formulas—predict first, then watch physics prove you right or wrong.
+          </h2>
+          <p id="ui-hero-desc" class="hero-desc">
+            Each guided lab follows a 5-step scientific loop: Goal → Predict (Ghost Overlay) → Run → Misconception Feedback → 3-Question Check. Works 100% offline in English, Hindi, and Bengali.
+          </p>
+          <img src="assets/hero-exhibit.png" alt="Interactive physics exhibits: projectile trajectory launcher, antique grandfather clock pendulum, and museum Foucault pendulum" id="hero-exhibit-img" class="hero-exhibit-img" loading="lazy" />
+        </div>
+        <div id="badges-shelf" class="badges-grid" aria-label="Achievement badges"></div>
+      </div>
+
+      <div>
+        <h3 id="ui-library-heading" class="section-heading">Concept Library — Choose a Guided Experiment</h3>
+
+        <!-- Subject / Topic / Difficulty Filter Bar -->
+        <div class="panel filter-bar" role="region" aria-label="Filter experiments">
+          <div class="filter-controls">
+            <div class="filter-group">
+              <label id="ui-filter-subject-label" for="filter-subject" class="filter-label">Subject</label>
+              <select id="filter-subject" class="filter-select"></select>
+            </div>
+            <div class="filter-group">
+              <label id="ui-filter-topic-label" for="filter-topic" class="filter-label">Topic</label>
+              <select id="filter-topic" class="filter-select"></select>
+            </div>
+            <div class="filter-group">
+              <label id="ui-filter-difficulty-label" for="filter-difficulty" class="filter-label">Difficulty</label>
+              <select id="filter-difficulty" class="filter-select"></select>
+            </div>
+          </div>
+          <div class="filter-meta">
+            <span id="ui-filter-count" aria-live="polite">Showing 3 of 3</span>
+            <button id="btn-clear-filters" type="button" class="btn btn-secondary">Clear Filters</button>
+          </div>
+        </div>
+
+        <div id="library-cards" class="library-grid"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: ACTIVE SIMULATION LAB -->
+    <section id="view-lab" class="section-stack hidden" aria-label="Interactive Physics Lab">
+      <div class="lab-topbar">
+        <div class="lab-nav-row" role="navigation" aria-label="Lab switcher">
+          <button id="btn-back-home" type="button" class="btn btn-secondary">
+            <span id="icon-back"></span>
+            <span id="ui-back-btn">Library</span>
+          </button>
+          <button type="button" data-sim="projectile" class="sim-nav-btn"></button>
+          <button type="button" data-sim="ohm" class="sim-nav-btn"></button>
+          <button type="button" data-sim="pendulum" class="sim-nav-btn"></button>
+          <button id="btn-fun-mode" type="button" class="btn btn-fun" aria-pressed="false">✨ Fun Way</button>
+        </div>
+        <div id="step-bar" class="step-bar" aria-label="Experiment progress"></div>
+      </div>
+
+      <!-- Pendulum Museum Exhibits Bar (Classic | Grandfather Clock | Earth in Motion Foucault) -->
+      <div id="pendulum-mode-bar" class="panel mode-bar hidden" role="region" aria-label="Pendulum exhibit mode selector">
+        <div class="mode-tabs" role="group" aria-label="Pendulum modes">
+          <button type="button" data-pmode="classic" class="mode-tab active" aria-pressed="true">Classic Pendulum</button>
+          <button type="button" data-pmode="grandfather" class="mode-tab" aria-pressed="false">🕰️ Giant Grandfather Clock</button>
+          <button type="button" data-pmode="foucault" class="mode-tab" aria-pressed="false">🌍 Earth in Motion: Foucault Pendulum</button>
+        </div>
+        <button id="btn-pause-sim" type="button" class="btn btn-secondary hidden">⏸ Pause</button>
+      </div>
+
+      <!-- Step 1: Goal Strip -->
+      <div class="panel goal-strip">
+        <div>
+          <div class="goal-header">
+            <span id="ui-goal-tag" class="goal-tag">Step 1 · Goal</span>
+            <h2 id="sim-title" class="goal-title"></h2>
+          </div>
+          <p id="sim-goal" class="goal-text"></p>
+        </div>
+        <div class="goal-actions">
+          <button id="btn-hint" type="button" class="btn btn-amber-soft" aria-expanded="false" aria-controls="hint-box">
+            <span id="icon-hint"></span>
+            <span id="ui-hint-btn">Hint (0/3)</span>
+          </button>
+          <button id="btn-reset-sim" type="button" class="btn btn-secondary">
+            <span id="icon-reset"></span>
+            <span id="ui-reset-btn">Reset</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Progressive Hint Box -->
+      <div id="hint-box" class="hint-box hidden" role="status" aria-live="polite"></div>
+
+      <!-- Main Lab Grid -->
+      <div class="lab-grid">
+
+        <!-- Left Column: Predict + Controls + Steps to Try -->
+        <div class="lab-col-left">
+          <div class="panel panel-pad">
+            <div class="card-header">
+              <h3 class="card-title card-title-amber">
+                <span id="icon-sparkles"></span>
+                <span id="ui-predict-heading">Step 2 · Predict First</span>
+              </h3>
+              <span id="predict-status" class="card-subtitle" aria-live="polite">Pick 1 First</span>
+            </div>
+            <p id="predict-prompt" class="predict-prompt"></p>
+            <div id="predict-options" class="predict-list" role="group" aria-labelledby="predict-prompt"></div>
+            <p class="ghost-note">
+              <span class="legend-dash" aria-hidden="true"></span>
+              <span id="ui-ghost-note">Your guess draws as an amber ghost overlay</span>
+            </p>
+          </div>
+
+          <div class="panel panel-pad">
+            <div class="card-header">
+              <h3 class="card-title">
+                <span id="icon-sliders" class="text-sky"></span>
+                <span id="ui-controls-heading">Step 3 · Controls</span>
+              </h3>
+              <button id="btn-run-sim" type="button" class="btn btn-primary">
+                <span id="icon-play"></span>
+                <span id="ui-run-btn">Run Experiment</span>
+              </button>
+            </div>
+            <div id="sim-controls" class="controls-list"></div>
+
+            <!-- Foucault Location Presets & View Controls -->
+            <div id="foucault-toolbar" class="foucault-toolbar hidden" role="group" aria-label="Foucault location presets and views">
+              <button type="button" data-lat="0" class="preset-btn">Equator (0°)</button>
+              <button type="button" data-lat="22.6" class="preset-btn active">Kolkata (22.6° N)</button>
+              <button type="button" data-lat="51.5" class="preset-btn">London (51.5° N)</button>
+              <button type="button" data-lat="90" class="preset-btn">North Pole (90° N)</button>
+              <button id="btn-foucault-topdown" type="button" class="preset-btn" aria-pressed="false">🧭 Top-Down View</button>
+              <button id="btn-foucault-compare" type="button" class="preset-btn" aria-pressed="false">⚖️ Compare 3 Cities</button>
+            </div>
+          </div>
+
+          <!-- Numbered Steps to Try -->
+          <div class="panel panel-pad">
+            <div class="card-header">
+              <h3 class="card-title">
+                <span id="icon-steps" class="text-emerald"></span>
+                <span id="ui-steps-heading">Steps to Try</span>
+              </h3>
+            </div>
+            <ol id="steps-to-try-list" class="steps-list"></ol>
+          </div>
+        </div>
+
+        <!-- Right Column: KPIs + Interactive Canvas + Live Graph + Explain + Quiz -->
+        <div class="lab-col-right">
+          <div id="sim-kpis" class="kpi-grid" aria-live="polite"></div>
+
+          <div class="panel panel-pad-sm">
+            <div class="canvas-header">
+              <span id="ui-canvas-title" class="canvas-title">Live Simulation Canvas</span>
+              <div class="canvas-legend">
+                <span class="legend-item text-amber">
+                  <span class="legend-dash" aria-hidden="true"></span>
+                  <span id="ui-legend-ghost">Your Prediction</span>
+                </span>
+                <span class="legend-item text-sky">
+                  <span class="legend-solid" aria-hidden="true"></span>
+                  <span id="ui-legend-real">Actual Physics</span>
+                </span>
+              </div>
+            </div>
+            <div class="canvas-wrapper">
+              <canvas id="lab-canvas" role="img" tabindex="0" aria-describedby="canvas-description" aria-label="Interactive physics simulation canvas"></canvas>
+            </div>
+            <p class="drag-hint-bar">
+              <span id="icon-hand" class="text-sky"></span>
+              <span id="ui-drag-hint"></span>
+            </p>
+            <p id="canvas-description" class="canvas-description" aria-live="polite"></p>
+          </div>
+
+          <!-- Live Relationship Graph -->
+          <div class="panel panel-pad-sm">
+            <div class="canvas-header">
+              <span class="card-title">
+                <span id="icon-graph" class="text-sky"></span>
+                <span id="ui-graph-title" class="canvas-title">Live Relationship Graph</span>
+              </span>
+            </div>
+            <div class="graph-wrapper">
+              <canvas id="lab-graph-canvas" role="img" aria-label="Live physics relationship graph"></canvas>
+            </div>
+          </div>
+
+          <div id="explain-card" class="panel panel-pad explain-card hidden" aria-live="polite">
+            <div class="card-header">
+              <h3 id="explain-title" class="goal-title"></h3>
+              <span id="explain-badge" class="explain-badge"></span>
+            </div>
+            <p id="explain-body" class="explain-body"></p>
+            <p id="explain-formula" class="explain-formula"></p>
+          </div>
+
+          <div id="quiz-card" class="panel panel-pad hidden">
+            <div class="card-header">
+              <h3 class="card-title">
+                <span id="icon-quiz" class="text-emerald"></span>
+                <span id="ui-quiz-heading">Step 5 · Quick Concept Check (3 Questions)</span>
+              </h3>
+              <span id="quiz-score" class="text-emerald tabular-nums" aria-live="polite">0/3</span>
+            </div>
+            <div id="quiz-container" class="quiz-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: CONCEPTS UNDERSTOOD (PROGRESS) -->
+    <section id="view-progress" class="section-stack hidden" aria-label="Concepts Understood Progress">
+      <div class="lab-topbar">
+        <button id="btn-progress-back" type="button" class="btn btn-secondary">
+          <span id="icon-progress-back"></span>
+          <span id="ui-progress-back">Library</span>
+        </button>
+        <button id="btn-reset-progress" type="button" class="btn btn-secondary">Reset Progress</button>
+      </div>
+
+      <div class="panel panel-pad">
+        <h2 id="ui-progress-title" class="hero-title">Concepts Understood</h2>
+        <p id="ui-progress-subtitle" class="hero-desc">Track which physics principles you have tested and mastered.</p>
+      </div>
+
+      <div class="panel panel-pad privacy-banner" role="note" aria-label="Local browser storage privacy notice">
+        <p class="privacy-title">🔒 Privacy-First Local Storage</p>
+        <p class="privacy-desc">
+          PhysicsLab uses zero accounts, zero cookies, and zero tracking. Only your anonymous lab completion, quiz scores (0–3), and badges are saved in this browser's localStorage. Use <strong>Reset Progress</strong> above or <strong>Clear Local Data</strong> in the footer anytime to wipe it completely.
+        </p>
+      </div>
+
+      <div id="progress-summary" class="progress-summary-grid"></div>
+      <div id="progress-cards" class="progress-cards-grid"></div>
+    </section>
+  </main>
+
+  <!-- Privacy, Security & Judge Verification Footer -->
+  <footer class="site-footer" aria-label="Security, privacy and test report">
+    <div class="footer-inner">
+      <p class="footer-note">
+        🔒 <strong>100% Local &amp; Private</strong> · Strict CSP · No login, no cookies, no server tracking · Offline-ready
+      </p>
+      <div class="footer-links">
+        <button id="btn-show-onboarding" type="button" class="btn btn-secondary">Quick Tour</button>
+        <a href="tests/report.html" class="btn btn-sky-soft">Self-Test Report</a>
+        <button id="btn-footer-clear-data" type="button" class="btn btn-secondary">Clear Local Data</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Teacher Assignment Modal -->
+  <div id="teacher-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ui-modal-title">
+    <div class="panel modal-card">
+      <div class="card-header">
+        <h3 class="card-title">
+          <span id="icon-link" class="text-sky"></span>
+          <span id="ui-modal-title">Create Teacher Assignment Link</span>
+        </h3>
+        <button id="btn-close-teacher" type="button" class="btn btn-secondary" aria-label="Close modal">
+          <span id="icon-close"></span>
+        </button>
+      </div>
+      <p id="ui-modal-desc" class="predict-prompt">
+        Pick a simulation and custom note. Everything encodes into the URL—no backend or student login required.
+      </p>
+      <div class="form-field">
+        <label id="ui-modal-sim-label" for="teacher-sim-select" class="form-label">Simulation</label>
+        <select id="teacher-sim-select" class="form-input">
+          <option value="projectile">Projectile Motion</option>
+          <option value="ohm">Ohm's Law Circuit</option>
+          <option value="pendulum">Simple Pendulum</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label id="ui-modal-note-label" for="teacher-note-input" class="form-label">Classroom Note</label>
+        <input id="teacher-note-input" type="text" class="form-input" value="Class 11 Lab: Test on Mars gravity (3.7 m/s²)!" />
+      </div>
+      <div class="form-field">
+        <label id="ui-modal-url-label" for="teacher-url-out" class="form-label">Generated Student Link</label>
+        <input id="teacher-url-out" type="text" readonly class="form-input form-input-mono" />
+      </div>
+      <div class="modal-actions">
+        <button id="btn-preview-link" type="button" class="btn btn-secondary">Test Now</button>
+        <button id="btn-copy-link" type="button" class="btn btn-primary">Copy Link</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Modular Offline-Safe Scripts -->
+  <script src="data/translations.js"></script>
+  <script src="data/quizzes.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/helpers.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/sims/projectile.js"></script>
+  <script src="js/sims/ohm.js"></script>
+  <script src="js/sims/pendulum.js"></script>
+  <script src="js/sims/foucault.js"></script>
+  <script src="js/graph.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

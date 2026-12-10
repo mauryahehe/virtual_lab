@@ -264,3 +264,37 @@
     grid-column: span 8 / span 8;
   }
 }
+/* Mobile & Tablet Lab Optimization (<= 1023px only; Desktop >= 1024px untouched) */
+@media (max-width: 1023px) {
+  .lab-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+  .lab-col-left,
+  .lab-col-right {
+    display: contents;
+  }
+  /* Keep Live Simulation Canvas directly above Step 3 Controls on phone screens */
+  .lab-col-left > :nth-child(1) { order: 1; }   /* Step 2: Predict First */
+  .lab-col-right > :nth-child(2) { order: 2; }  /* Live Simulation Canvas */
+  .lab-col-left > :nth-child(2) { order: 3; }   /* Step 3: Controls + Run */
+  .lab-col-right > :nth-child(1) { order: 4; }  /* Live KPIs */
+  .lab-col-right > :nth-child(4) { order: 5; }  /* Explanation */
+  .lab-col-right > :nth-child(3) { order: 6; }  /* Live Graph */
+  .lab-col-left > :nth-child(3) { order: 7; }   /* Steps to Try */
+  .lab-col-right > :nth-child(5) { order: 8; }  /* Quiz */
+
+  .canvas-wrapper {
+    height: 15.5rem;
+  }
+  .mode-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 0.2rem;
+  }
+  .mode-tab {
+    flex-shrink: 0;
+  }
+}

@@ -17,3 +17,8 @@ PhysicsLab is designed as a **zero-backend, zero-login, offline-first static web
 
 - **Node.js Automated Suite:** `node tests/physics.test.js`
 - **Live Browser Self-Test Report:** Open `tests/report.html` (or click **Self-Test Report** in the app footer) to run all physics, sanitization, and privacy schema checks live under the active CSP.
+
+
+## Theme preference
+
+The Paper / Night toggle stores a single word (`paper` or `night`) under the localStorage key `physicslab_theme`. It holds no personal data and is read through an allowlist (anything other than `night` falls back to `paper`).

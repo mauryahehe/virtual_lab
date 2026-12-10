@@ -5,6 +5,7 @@
   const Ohm = PL.Sims.ohm;
   const Pendulum = PL.Sims.pendulum;
   const Foucault = PL.Sims.foucault;
+  const Arcade = PL.Sims.arcade;
   const Helpers = PL.Helpers;
   const State = PL.State;
 
@@ -26,6 +27,25 @@
       results.push({ category, name, pass: false, detail: err.message });
     }
   }
+
+
+  // Arcade game modes
+  runTest('Arcade', 'Tiffin Drop: fall time depends only on height, not throw speed', () => {
+    const a = Arcade.simulate('chai', 1, 0, 4);
+    const b = Arcade.simulate('chai', 1, 0, 20);
+    assert(a.tFall === b.tFall, 'fall times differ');
+    approx(a.tFall, Math.sqrt((2 * 45) / 9.8), 0.01, 'fall time');
+  });
+
+  runTest('Arcade', 'Cricket Six: lofted ~44° beats flat 20° and skyer 70°', () => {
+    const far = (ang) => Arcade.simulate('cricket', 0, ang, 30).landX;
+    assert(far(44) > far(20) && far(44) > far(70), 'loft should win');
+  });
+
+  runTest('Arcade', 'Bin Shot: flat throws have zero landing window, a 65° lob has room', () => {
+    const win = (ang) => Arcade.simulate('bin', 1, ang, Arcade.speedToHit(1.0, ang, 4.0, 0.45)).window;
+    assert(win(25) === 0 && win(65) > 0.3, 'window should grow with entry steepness');
+  });
 
   // Physics Formula Tests
   runTest('Projectile', '45° maximizes horizontal range at 25 m/s on Earth', () => {

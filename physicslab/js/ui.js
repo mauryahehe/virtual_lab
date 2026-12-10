@@ -1,6 +1,40 @@
 /* PhysicsLab — UI Rendering Module (Fun Way, Grandfather Clock, Foucault, ARIA & Step 5 Fix) */
 (function (root) {
   const SPECIAL_PROMPTS = {
+    ohmFuse: {
+      title: "Don't Blow the Fuse! — Circuit Safety Game",
+      goal: 'Power the hostel appliance inside its safe current zone without blowing the fuse!',
+      dragHint: 'Interactive: Drag the rheostat wiper or adjust Voltage/Resistance, then hit Run before the fuse pops!',
+      predictPrompt: 'If you LOWER resistance R while keeping voltage V the same, what happens to the fuse?',
+      options: [
+        { id: 'safer', label: 'Current drops — fuse stays safer', correct: false, msg: 'Careful! By I = V/R, lowering R INCREASES current I—pushing it closer to blowing the fuse!' },
+        { id: 'blows', label: 'Current spikes — fuse can blow!', correct: true, msg: 'Spot on! Lowering resistance R makes current I = V/R jump up. Once I exceeds the fuse rating, the wire melts and snaps to protect the appliance!' },
+        { id: 'same', label: 'Current stays the same', correct: false, msg: 'Resistance directly limits current in I = V/R. Less resistance means more current and higher fuse risk!' }
+      ],
+      formula: 'I = V / R   |   Safety Rule: keep I ≤ I_fuse (raise R or lower V to stop overloads!)',
+      stepsToTry: [
+        'Predict what lowering resistance does, then run Hostel Kettle (keep I in 0.70–1.00 A).',
+        'Try pushing R down to 5 Ω on purpose to watch the fuse POP with comic smoke!',
+        'Beat all 3 levels: Hostel Kettle, Gaming PC Rig, and Diwali Lights.'
+      ]
+    },
+    ohmRobot: {
+      title: 'Sleepy Robot Charger — Power Tuning Game',
+      goal: 'Feed Robo-Chai the exact target electrical power P = V · I to wake him up without overheating!',
+      dragHint: 'Interactive: Slide Voltage & Resistance (or drag the rheostat) to hit the exact Watt target!',
+      predictPrompt: 'If you DOUBLE voltage V across the same resistor R, how does power P = V²/R change?',
+      options: [
+        { id: 'double', label: 'Power doubles (2×)', correct: false, msg: 'Watch out! Doubling V also doubles I, so P = V · I = V²/R jumps by 4×—easy way to overheat Robo-Chai!' },
+        { id: 'quad', label: 'Power quadruples (4×)', correct: true, msg: 'Brilliant! Because I = V/R, electrical power is P = V · I = V²/R. Doubling V multiplies power by 4×!' },
+        { id: 'half', label: 'Power drops in half', correct: false, msg: 'Higher voltage pushes more current, so power P = V²/R rises sharply!' }
+      ],
+      formula: 'P = V · I = V² / R   |   Too low = Zzz (asleep), Too high = Overheat!',
+      stepsToTry: [
+        'Predict how voltage affects power, then hit 12 W (±1.5 W) to wake Robo-Chai.',
+        'Overpower him (> 15 W) to see him overheat, then raise R to cool him down.',
+        'Switch levels to beat Turbo Vacuum (18 W) and Exam All-Nighter (24 W).'
+      ]
+    },
     grandfather: {
       title: 'Giant Grandfather Clock — Mechanical Exhibit',
       goal: 'Pull and release the brass pendulum, watch the clock hands tick, and discover how pendulum length regulates traditional clocks.',
@@ -42,9 +76,25 @@
   }
 
   function getActivePromptSet(state) {
+    if (state.sim === 'ohm' && state.ohmMode === 'fuse') return SPECIAL_PROMPTS.ohmFuse;
+    if (state.sim === 'ohm' && state.ohmMode === 'robot') return SPECIAL_PROMPTS.ohmRobot;
     if (state.sim === 'pendulum' && state.pendulumMode === 'grandfather') return SPECIAL_PROMPTS.grandfather;
     if (state.sim === 'pendulum' && state.pendulumMode === 'foucault') return SPECIAL_PROMPTS.foucault;
+    const arc = getArcadeMode(state);
+    if (arc) return root.PhysicsLab.Sims.arcade.PROMPTS[arc];
     return getDict(state).sims[state.sim];
+  }
+
+  /* 'cricket' | 'chai' | 'bin' while one of the projectile game modes is active, else null */
+  function getArcadeMode(state) {
+    const A = root.PhysicsLab.Sims && root.PhysicsLab.Sims.arcade;
+    return A && state.sim === 'projectile' && A.isArcade(state.projectileMode) ? state.projectileMode : null;
+  }
+
+  /* Which CONTROLS_CFG / params key drives the sliders right now */
+  function getControlsKey(state) {
+    if (state.sim === 'pendulum' && state.pendulumMode === 'foucault') return 'foucault';
+    return getArcadeMode(state) || state.sim;
   }
 
   function updateLangButtons(state) {
@@ -331,6 +381,17 @@
     funBtn.classList.toggle('active', isFunActive);
     funBtn.setAttribute('aria-pressed', isFunActive ? 'true' : 'false');
     funBtn.textContent = isFunActive ? '✨ Fun Way: ON' : '✨ Fun Way';
+    // Projectile has its own game-mode bar, so the single Fun Way toggle is only for Ohm's Law
+    funBtn.classList.toggle('hidden', state.sim === 'projectile' || state.sim === 'pendulum');
+
+    const projBar = document.getElementById('projectile-mode-bar');
+    projBar.classList.toggle('hidden', state.sim !== 'projectile');
+    projBar.querySelectorAll('.mode-tab').forEach((btn) => {
+      const active = btn.dataset.jmode === state.projectileMode;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    renderArcadeToolbar(state);
 
     const pendBar = document.getElementById('pendulum-mode-bar');
     pendBar.classList.toggle('hidden', state.sim !== 'pendulum');
@@ -344,6 +405,31 @@
     const showPause = state.sim === 'pendulum' && state.pendulumMode !== 'classic';
     pauseBtn.classList.toggle('hidden', !showPause);
     pauseBtn.textContent = state.paused ? '▶ Resume' : '⏸ Pause';
+
+    const ohmBar = document.getElementById('ohm-mode-bar');
+    if (ohmBar) {
+      ohmBar.classList.toggle('hidden', state.sim !== 'ohm');
+      ohmBar.querySelectorAll('.mode-tab[data-omode]').forEach((btn) => {
+        const active = btn.dataset.omode === (state.ohmMode || 'classic');
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+
+    const ohmLvlBar = document.getElementById('ohm-level-toolbar');
+    if (ohmLvlBar) {
+      const showOhmLvls = state.sim === 'ohm' && (state.ohmMode === 'fuse' || state.ohmMode === 'robot');
+      ohmLvlBar.classList.toggle('hidden', !showOhmLvls);
+      if (showOhmLvls && root.PhysicsLab.Sims && root.PhysicsLab.Sims.ohm) {
+        const lvls = state.ohmMode === 'fuse' ? root.PhysicsLab.Sims.ohm.FUSE_LEVELS : root.PhysicsLab.Sims.ohm.ROBOT_LEVELS;
+        const cur = state.ohmLevel || 0;
+        ohmLvlBar.innerHTML = lvls.map((L, idx) => `
+          <button type="button" data-ohm-level="${idx}" class="level-chip ${idx === cur ? 'active' : ''}" aria-pressed="${idx === cur}">
+            L${idx + 1} · ${L.name}
+          </button>
+        `).join('');
+      }
+    }
 
     const foucaultBar = document.getElementById('foucault-toolbar');
     const isFoucault = state.sim === 'pendulum' && state.pendulumMode === 'foucault';
@@ -383,6 +469,7 @@
     let graphSub = dict.graphs[state.sim].title;
     if (state.sim === 'pendulum' && state.pendulumMode === 'grandfather') graphSub = 'Angle θ vs. Time (Live Wave)';
     if (state.sim === 'pendulum' && state.pendulumMode === 'foucault') graphSub = 'Precession Rate ω vs. Latitude';
+    if (getArcadeMode(state)) graphSub = 'Position vs. Time (x steady, y curved)';
     document.getElementById('ui-graph-title').textContent = `${dict.graphTitle} — ${graphSub}`;
 
     document.getElementById('ui-legend-ghost').textContent = dict.legendGhost;
@@ -395,7 +482,13 @@
     let goalText = promptSet.goal || s.goal;
     if (state.sim === 'projectile' && state.funMode) {
       goalText = 'Fun Way: Aim the slingshot to knock down the target fort placed at the exact maximum range!';
-    } else if (state.sim === 'ohm' && state.funMode) {
+    } else if (state.sim === 'ohm' && state.ohmMode === 'fuse') {
+      const lvl = root.PhysicsLab.Sims.ohm.FUSE_LEVELS[state.ohmLevel || 0];
+      goalText = lvl ? lvl.brief : goalText;
+    } else if (state.sim === 'ohm' && state.ohmMode === 'robot') {
+      const lvl = root.PhysicsLab.Sims.ohm.ROBOT_LEVELS[state.ohmLevel || 0];
+      goalText = lvl ? lvl.brief : goalText;
+    } else if (state.sim === 'ohm' && (state.ohmMode === 'stage' || state.funMode)) {
       goalText = 'Fun Way: Tune the rheostat and battery to hit 0.60 A and light up the Neon Concert Stage without overloading it!';
     }
     document.getElementById('sim-goal').textContent = goalText;
@@ -447,8 +540,7 @@
 
   function renderControls(state, onParamChange) {
     const dict = getDict(state);
-    const isFoucault = state.sim === 'pendulum' && state.pendulumMode === 'foucault';
-    const cfgKey = isFoucault ? 'foucault' : state.sim;
+    const cfgKey = getControlsKey(state);
     const cfgs = root.PhysicsLab.CONTROLS_CFG[cfgKey];
     const p = state.params[cfgKey];
     const labels = {
@@ -480,8 +572,7 @@
   }
 
   function syncControlInputs(state) {
-    const isFoucault = state.sim === 'pendulum' && state.pendulumMode === 'foucault';
-    const cfgKey = isFoucault ? 'foucault' : state.sim;
+    const cfgKey = getControlsKey(state);
     const cfgs = root.PhysicsLab.CONTROLS_CFG[cfgKey];
     const p = state.params[cfgKey];
     cfgs.forEach((c) => {
@@ -540,6 +631,17 @@
         { label: '360° Cycle', val: reveal ? fullTurn : masked, color: 'text-sky' }
       ];
       kpiContainer.innerHTML = items.map((k) => `
+        <div class="panel kpi-card">
+          <p class="kpi-label">${k.label}</p>
+          <p class="kpi-value tabular-nums ${k.color}">${k.val}</p>
+        </div>
+      `).join('');
+      return;
+    }
+
+    if (getArcadeMode(state)) {
+      kpiContainer.className = 'extended-kpi-grid';
+      kpiContainer.innerHTML = root.PhysicsLab.Sims.arcade.kpis(state, masked).map((k) => `
         <div class="panel kpi-card">
           <p class="kpi-label">${k.label}</p>
           <p class="kpi-value tabular-nums ${k.color}">${k.val}</p>
@@ -655,10 +757,34 @@
     });
   }
 
+  /* Level picker + brief for Cricket Six / Tiffin Drop / Bin Shot */
+  function renderArcadeToolbar(state) {
+    const bar = document.getElementById('arcade-toolbar');
+    if (!bar) return;
+    const A = root.PhysicsLab.Sims && root.PhysicsLab.Sims.arcade;
+    const m = A && getArcadeMode(state) ? A.toolbarModel(state) : null;
+    bar.classList.toggle('hidden', !m);
+    if (!m) { bar.innerHTML = ''; return; }
+    const esc = root.PhysicsLab.Helpers.escapeHTML;
+    bar.innerHTML = `
+      <div class="arcade-row">
+        <span class="arcade-title">Pick a level</span>
+        ${m.levels.map((l) => `
+          <button type="button" data-level="${l.idx}" aria-pressed="${l.active}"
+            class="level-chip ${l.active ? 'active' : ''} ${l.stars ? 'cleared' : ''}"
+            title="${esc(l.name)}${l.stars ? ' — cleared with ' + l.stars + ' star(s)' : ''}">${l.idx + 1}${l.stars ? ' ' + '★'.repeat(l.stars - 1) : ''}</button>
+        `).join('')}
+        <span class="arcade-stats">Attempts this level: <strong>${m.attempts}</strong></span>
+      </div>
+      <p class="arcade-brief">${esc(m.brief)}</p>
+    `;
+  }
+
   function getActiveSimModule(state) {
     if (state.sim === 'pendulum' && state.pendulumMode === 'foucault') {
       return root.PhysicsLab.Sims.foucault;
     }
+    if (getArcadeMode(state)) return root.PhysicsLab.Sims.arcade;
     return root.PhysicsLab.Sims[state.sim];
   }
 
@@ -705,6 +831,7 @@
         let label = dict.graphs[state.sim].title;
         if (state.sim === 'pendulum' && state.pendulumMode === 'grandfather') label = 'Grandfather Clock Angle vs Time wave';
         if (state.sim === 'pendulum' && state.pendulumMode === 'foucault') label = 'Foucault Precession Rate vs Latitude';
+        if (getArcadeMode(state)) label = 'Horizontal distance and height against time';
         graphCanvas.setAttribute('aria-label', state.hasRun ? label : dict.graphLocked);
       }
     } catch (e) {}
@@ -714,6 +841,8 @@
   root.PhysicsLab.UI = {
     getDict,
     getActiveSimModule,
+    getArcadeMode,
+    renderArcadeToolbar,
     updateLangButtons,
     updateBadgeUI,
     renderHome,

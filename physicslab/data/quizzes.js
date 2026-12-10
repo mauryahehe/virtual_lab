@@ -77,6 +77,17 @@
       { id: 'mass', unit: 'kg', min: 0.5, max: 5.0, step: 0.5, val: 1.0 },
       { id: 'gravity', unit: 'm/s²', min: 1.6, max: 15, step: 0.2, val: 9.8 }
     ],
+    cricket: [
+      { id: 'angle', unit: '°', min: 10, max: 70, step: 1, val: 30 },
+      { id: 'speed', unit: 'm/s', min: 20, max: 36, step: 1, val: 28 }
+    ],
+    chai: [
+      { id: 'speed', unit: 'm/s', min: 2, max: 25, step: 0.1, val: 8 }
+    ],
+    bin: [
+      { id: 'angle', unit: '°', min: 15, max: 80, step: 1, val: 45 },
+      { id: 'speed', unit: 'm/s', min: 3, max: 11, step: 0.05, val: 6 }
+    ],
     foucault: [
       { id: 'latitude', unit: '°', min: -90, max: 90, step: 1, val: 22.6 },
       { id: 'simSpeed', unit: '×', min: 5, max: 120, step: 5, val: 30 }

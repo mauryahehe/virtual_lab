@@ -213,6 +213,27 @@
       }
       ctx.stroke();
 
+      // Stroboscope: a dot every 0.5 s. Equal time gaps make the sideways spacing even (constant vx)
+      // while the height changes unevenly (gravity), the picture students usually never see.
+      const tNow = totalT * progress;
+      for (let k = 1; k * 0.5 <= tNow + 1e-9; k += 1) {
+        const tt = k * 0.5;
+        const sx = startX + (p.speed * Math.cos(rad) * tt) * scale;
+        const sy = groundY - (p.speed * Math.sin(rad) * tt - 0.5 * g * tt * tt) * scale;
+        if (sy > groundY + 1) break;
+        ctx.fillStyle = '#fffdf6';
+        ctx.strokeStyle = '#1b1710';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        ctx.font = '9px "DM Sans", system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${tt.toFixed(1)}s`, sx, sy - 8);
+      }
+
       if (state.funMode) {
         drawBird(ctx, bx, by);
       } else {

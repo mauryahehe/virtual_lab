@@ -93,6 +93,12 @@
 
     const sim = state.sim;
 
+    // Arcade game modes: x(t) and y(t) stacked
+    if (sim === 'projectile' && root.PhysicsLab.Sims && root.PhysicsLab.Sims.arcade && root.PhysicsLab.Sims.arcade.isArcade(state.projectileMode)) {
+      root.PhysicsLab.Sims.arcade.drawGraph(ctx, w, h, state);
+      return;
+    }
+
     // 1. Foucault Pendulum: Precession Rate omega (°/hr) vs Latitude (°)
     if (sim === 'pendulum' && state.pendulumMode === 'foucault') {
       const p = state.params.foucault;

@@ -133,6 +133,8 @@
     state.quizAnswers = {};
     state.animT = 0;
     state.dragging = null;
+    // funMode is shared with Ohm's Fun Way; projectile's "fort" is its own mode tab
+    state.funMode = state.sim === 'projectile' && state.projectileMode === 'fort';
 
     if (shouldResetParams) {
       State.resetSimParams(state, state.sim);
@@ -172,6 +174,79 @@
     UI.drawCurrentSim(state);
     UI.updateCanvasDescription(state);
     UI.drawLiveGraph(state);
+  }
+
+  function switchOhmMode(mode) {
+    stopAnimation();
+    state.ohmMode = mode;
+    state.ohmLevel = 0;
+    state.funMode = mode === 'stage';
+    state.selectedPrediction = null;
+    state.hasRun = false;
+    state.paused = false;
+    state.animT = 0;
+    state.dragging = null;
+    state.step = 2;
+
+    UI.renderLabStaticText(state);
+    UI.renderStepBar(state);
+    UI.renderPredictOptions(state, handleSelectPrediction);
+    UI.renderControls(state, handleParamChange);
+    UI.renderKPIs(state);
+    UI.renderExplanation(state);
+    UI.renderQuiz(state, handleQuizAnswer);
+    UI.drawCurrentSim(state);
+    UI.updateCanvasDescription(state);
+    UI.drawLiveGraph(state);
+
+    const hello = {
+      classic: 'Classic Circuit: explore I = V / R with the draggable rheostat!',
+      stage: 'Neon Concert Stage: hit 0.60 A to light up the show!',
+      fuse: "Don't Blow the Fuse: power the hostel appliance without tripping the MCB!",
+      robot: 'Sleepy Robot Charger: feed Robo-Chai exact Watts to wake him up!'
+    };
+    Helpers.showToast(hello[mode] || '');
+  }
+
+  function switchProjectileMode(mode) {
+    stopAnimation();
+    state.projectileMode = mode;
+    state.funMode = mode === 'fort';
+    state.selectedPrediction = null;
+    state.hasRun = false;
+    state.paused = false;
+    state.animT = 0;
+    state.dragging = null;
+    state.step = 2;
+
+    UI.renderLabStaticText(state);
+    UI.renderStepBar(state);
+    UI.renderPredictOptions(state, handleSelectPrediction);
+    UI.renderControls(state, handleParamChange);
+    UI.renderKPIs(state);
+    UI.renderExplanation(state);
+    UI.renderQuiz(state, handleQuizAnswer);
+    UI.drawCurrentSim(state);
+    UI.updateCanvasDescription(state);
+    UI.drawLiveGraph(state);
+
+    const hello = {
+      classic: 'Classic Lab: pure physics, no distractions.',
+      fort: 'Angry Fort: hit the fort at exactly max range!',
+      cricket: 'Cricket Six: clear the fielder and the rope!',
+      chai: 'Tiffin Drop: throw sideways, but WHEN does it land?',
+      bin: 'Bin Shot: lob it in before Sir turns around!'
+    };
+    Helpers.showToast(hello[mode] || '');
+  }
+
+  function applyTheme(theme) {
+    const night = theme === 'night';
+    document.documentElement.setAttribute('data-theme', night ? 'night' : 'paper');
+    const btn = document.getElementById('btn-theme');
+    const ico = document.getElementById('icon-theme');
+    if (btn) btn.setAttribute('aria-pressed', night ? 'true' : 'false');
+    if (ico) ico.textContent = night ? '☀️' : '🌙';
   }
 
   function goHome() {
@@ -355,21 +430,76 @@
         const nextMode = state.pendulumMode === 'classic' ? 'grandfather' : 'classic';
         switchPendulumMode(nextMode);
         Helpers.showToast(nextMode === 'grandfather' ? 'Giant Grandfather Clock exhibit unlocked!' : 'Switched back to Classic Pendulum Lab.');
+      } else if (state.sim === 'ohm') {
+        const nextMode = (state.ohmMode || 'classic') === 'classic' ? 'fuse' : 'classic';
+        switchOhmMode(nextMode);
       } else {
         state.funMode = !state.funMode;
         UI.renderLabStaticText(state);
         UI.drawCurrentSim(state);
         UI.updateCanvasDescription(state);
-        const onMsg = state.sim === 'ohm'
-          ? 'Fun Way ON! Tune the circuit to 0.60 A to light up the Neon Concert Stage!'
-          : 'Fun Way ON! Aim the slingshot to hit the max-range target fort!';
-        Helpers.showToast(state.funMode ? onMsg : 'Classic Lab Mode active.');
+        Helpers.showToast(state.funMode ? 'Fun Way ON! Aim the slingshot to hit the max-range target fort!' : 'Classic Lab Mode active.');
       }
     });
 
     // Pendulum 3-Mode Switcher
-    document.querySelectorAll('.mode-tab').forEach((btn) => {
+    document.querySelectorAll('.mode-tab[data-pmode]').forEach((btn) => {
       btn.addEventListener('click', () => switchPendulumMode(btn.dataset.pmode));
+    });
+
+    // Ohm's Law 4-Mode Switcher
+    document.querySelectorAll('.mode-tab[data-omode]').forEach((btn) => {
+      btn.addEventListener('click', () => switchOhmMode(btn.dataset.omode));
+    });
+
+    // Ohm Game level picker (Fuse / Robot)
+    const ohmLvlEl = document.getElementById('ohm-level-toolbar');
+    if (ohmLvlEl) {
+      ohmLvlEl.addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-ohm-level]');
+        if (!chip) return;
+        state.ohmLevel = parseInt(chip.dataset.ohmLevel, 10) || 0;
+        state.hasRun = false;
+        state.animT = 0;
+        stopAnimation();
+        UI.renderLabStaticText(state);
+        UI.renderKPIs(state);
+        UI.drawCurrentSim(state);
+        UI.updateCanvasDescription(state);
+        UI.drawLiveGraph(state);
+      });
+    }
+
+    // Projectile game modes: Classic | Angry Fort | Cricket Six | Tiffin Drop | Bin Shot
+    document.querySelectorAll('.mode-tab[data-jmode]').forEach((btn) => {
+      btn.addEventListener('click', () => switchProjectileMode(btn.dataset.jmode));
+    });
+
+    // Arcade level picker (event delegation: the toolbar is re-rendered often)
+    document.getElementById('arcade-toolbar').addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-level]');
+      if (!chip) return;
+      PL.Sims.arcade.setLevel(state, parseInt(chip.dataset.level, 10));
+      state.hasRun = false;
+      state.animT = 0;
+      stopAnimation();
+      UI.renderLabStaticText(state);
+      UI.renderKPIs(state);
+      UI.renderExplanation(state);
+      UI.renderQuiz(state, handleQuizAnswer);
+      UI.updateCanvasDescription(state);
+      UI.drawCurrentSim(state);
+      UI.drawLiveGraph(state);
+    });
+
+    // Paper / Night theme (stored separately from progress; it is just one word)
+    let savedTheme = 'night';
+    try { savedTheme = localStorage.getItem('physicslab_theme') === 'paper' ? 'paper' : 'night'; } catch (err) {}
+    applyTheme(savedTheme);
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'night' ? 'paper' : 'night';
+      applyTheme(next);
+      try { localStorage.setItem('physicslab_theme', next); } catch (err) {}
     });
 
     // Pause / Resume
@@ -438,6 +568,15 @@
         state.params.foucault.simHours = 0;
       }
       state.step = 4;
+      let arcadeResult = null;
+      if (UI.getArcadeMode(state)) {
+        arcadeResult = PL.Sims.arcade.fire(state);
+        if (arcadeResult.win) {
+          // clearing any arcade level counts as having tried the lab
+          state.triedSims.projectile = true;
+          State.saveProgress(state);
+        }
+      }
       UI.renderStepBar(state);
       UI.renderModeControls(state);
       UI.renderKPIs(state);
@@ -446,7 +585,12 @@
       UI.updateCanvasDescription(state);
       UI.drawLiveGraph(state);
       ensureAnimationLoop();
-      Helpers.showToast(UI.getDict(state).experimentRunningToast);
+      if (arcadeResult) {
+        const stars = arcadeResult.win ? ' ' + '★'.repeat(arcadeResult.stars) : '';
+        Helpers.showToast(`${arcadeResult.label}${stars}`);
+      } else {
+        Helpers.showToast(UI.getDict(state).experimentRunningToast);
+      }
     });
 
     document.getElementById('btn-reset-sim').addEventListener('click', () => openSim(state.sim, true));

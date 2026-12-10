@@ -11,6 +11,13 @@
     list.forEach((c) => { out[c.id] = c.val; });
     if (simKey === 'ohm') out.switchClosed = true;
     if (simKey === 'pendulum') out.releaseAngle = 0.55;
+    if (simKey === 'cricket' || simKey === 'chai' || simKey === 'bin') {
+      // arcade game modes: level picker + per-level attempts/stars (session only, never persisted)
+      out.level = 0;
+      out.attempts = {};
+      out.cleared = {};
+      out.shot = null;
+    }
     if (simKey === 'foucault') {
       out.latitude = 22.6;
       out.simSpeed = 30;
@@ -57,7 +64,10 @@
       lang: 'en',
       sim: 'projectile',
       funMode: false,
-      pendulumMode: 'classic', // 'classic' | 'grandfather' | 'foucault'
+      pendulumMode: 'classic',
+      ohmMode: 'classic',
+      ohmLevel: 0, // 'classic' | 'grandfather' | 'foucault'
+      projectileMode: 'classic', // 'classic' | 'fort' | 'cricket' | 'chai' | 'bin'
       paused: false,
       step: 1,
       selectedPrediction: null,
@@ -70,7 +80,10 @@
         projectile: getDefaultParams('projectile'),
         ohm: getDefaultParams('ohm'),
         pendulum: getDefaultParams('pendulum'),
-        foucault: getDefaultParams('foucault')
+        foucault: getDefaultParams('foucault'),
+        cricket: getDefaultParams('cricket'),
+        chai: getDefaultParams('chai'),
+        bin: getDefaultParams('bin')
       },
       badges: {
         firstPred: false,
@@ -133,6 +146,9 @@
     state.params[simKey] = getDefaultParams(simKey);
     if (simKey === 'pendulum') {
       state.params.foucault = getDefaultParams('foucault');
+    }
+    if (simKey === 'projectile') {
+      ['cricket', 'chai', 'bin'].forEach((k) => { state.params[k] = getDefaultParams(k); });
     }
   }
 

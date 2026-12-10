@@ -20,6 +20,24 @@ Most students learn physics by memorizing equations ($R = \frac{v^2\sin 2\theta}
 4. **Misconception-Aware Explanation** — Targeted feedback explains *why* their specific guess matched or lost to reality.
 5. **Quick Concept Check** — A 3-question localized check marks Step 5 complete (green checkmark) and updates the **Concepts Understood** screen offline.
 
+## What's new in v2
+
+**New look: "Lab Notebook".** Graph-paper background, ink outlines, sticker badges, chunky press-down buttons, hand-written annotations, and a **Paper / Night** theme toggle in the header. Fonts (Bricolage Grotesque, DM Sans, Caveat, JetBrains Mono) are bundled in `/fonts`, so the strict CSP and offline use are unchanged. The simulation canvases stay dark on purpose: they read like little screens in the notebook.
+
+**Projectile Motion now has 5 modes** (tab bar above the goal strip):
+
+| Mode | What it teaches |
+| :--- | :--- |
+| 🔬 Classic Lab | Range vs angle, now with a 0.5 s stroboscope: equal sideways gaps, uneven vertical gaps |
+| 🐦 Angry Fort | Max range at 45° (original Fun Way) |
+| 🏏 **Cricket Six** | Launch from bat height, clear a jumping fielder AND a boundary rope. Best angle is a bit under 45° because the bat is above the ground. 3 levels |
+| 🍱 **Tiffin Drop** | Horizontal launch. A twin tiffin is dropped at the same instant; faint level lines prove both fall together. Aim by computing fall time first. 3 levels |
+| 🗑️ **Bin Shot** | Why basketball players shoot with arc: flat throws have a zero-width landing window, steep lobs have a wide one. Level 3 adds Sir as an obstacle. 3 levels |
+
+Every game mode has: predict-first ghost trajectory, drag-to-aim handle, keyboard control, level picker with ★ ratings (fewer attempts = more stars), and a live **x(t) / y(t)** graph that shows "straight line = constant speed, curve = gravity". Game text is currently English-only (like the pendulum exhibits).
+
+Game logic lives in `js/sims/arcade.js` (pure physics is unit-tested in `tests/physics.test.js`).
+
 ## Key Features
 
 - **100% Offline, Zero Backend & Strict Security:** Pure HTML, CSS, and modular vanilla JavaScript with inline SVG icons—no CDNs, no database, no login, no cookies, no tracking.

@@ -5,6 +5,7 @@ const assert = require('assert');
 const Projectile = require('../js/sims/projectile.js');
 const Ohm = require('../js/sims/ohm.js');
 const Pendulum = require('../js/sims/pendulum.js');
+const Arcade = require('../js/sims/arcade.js');
 const Helpers = require('../js/helpers.js');
 const { I18N } = require('../data/translations.js');
 const { SIM_KEYS, SIM_META, QUIZZES } = require('../data/quizzes.js');
@@ -124,6 +125,80 @@ test('Data integrity: EN / HI / BN translations, metadata, steps, and quizzes ar
   });
 });
 
+
+// 7. Arcade game modes (Cricket Six, Tiffin Drop, Bin Shot)
+const { CONTROLS_CFG } = require('../data/quizzes.js');
+
+test('Arcade: slider limits in arcade.js match CONTROLS_CFG', () => {
+  ['cricket', 'chai', 'bin'].forEach((mode) => {
+    CONTROLS_CFG[mode].forEach((c) => {
+      const lim = Arcade.LIMITS[mode][c.id];
+      assert.ok(lim, `${mode}.${c.id} missing`);
+      assert.deepStrictEqual([lim.min, lim.max, lim.step], [c.min, c.max, c.step], `${mode}.${c.id}`);
+    });
+  });
+});
+
+test('Tiffin Drop: fall time depends only on height, never on throw speed', () => {
+  const slow = Arcade.simulate('chai', 1, 0, 4);
+  const fast = Arcade.simulate('chai', 1, 0, 20);
+  assert.strictEqual(slow.tFall, fast.tFall);
+  assert.ok(Math.abs(slow.tFall - Math.sqrt((2 * 45) / 9.8)) < 0.01);
+  assert.ok(fast.landX > slow.landX);
+});
+
+test('Tiffin Drop: speed = d / sqrt(2H/g) wins every level', () => {
+  Arcade.SCENES.chai.levels.forEach((L, i) => {
+    const v = Math.round((L.d / Math.sqrt((2 * L.H) / 9.8)) * 10) / 10;
+    assert.strictEqual(Arcade.simulate('chai', i, 0, v).code, 'plate', `level ${i + 1}`);
+  });
+});
+
+test('Cricket Six: a lofted ~44° shot beats a flat drive and a skyer at equal speed', () => {
+  const far = (a) => Arcade.simulate('cricket', 0, a, 30).landX;
+  assert.ok(far(44) > far(20) && far(44) > far(70));
+  // bat is 1 m up, so the optimum is slightly under 45°
+  let best = 0; let bestA = 0;
+  for (let a = 10; a <= 70; a += 1) { if (far(a) > best) { best = far(a); bestA = a; } }
+  assert.ok(bestA >= 42 && bestA <= 44, `best angle ${bestA}`);
+});
+
+test('Cricket Six: a flat drive at a deep fielder is caught, a lofted one clears him', () => {
+  assert.strictEqual(Arcade.simulate('cricket', 1, 12, 36).code, 'caught');
+  assert.strictEqual(Arcade.simulate('cricket', 1, 40, 34).code, 'six');
+});
+
+test('Bin Shot: flat throws can never go in, steep lobs get a wider landing window', () => {
+  const win = (a) => {
+    const v = Arcade.speedToHit(1.0, a, 4.0, 0.45);
+    return Arcade.simulate('bin', 1, a, v).window;
+  };
+  assert.strictEqual(win(25), 0);
+  assert.ok(win(65) > win(45) && win(45) > win(35));
+});
+
+test('Bin Shot: Sir (level 3) intercepts a flat throw but not a lob', () => {
+  const flat = Arcade.simulate('bin', 2, 25, Arcade.speedToHit(1.0, 25, 5.5, 0.45));
+  assert.strictEqual(flat.code, 'teacher');
+  const v = Arcade.speedToHit(1.0, 65, 5.5, 0.45);
+  assert.strictEqual(Arcade.simulate('bin', 2, 65, Math.round(v * 20) / 20).code, 'swish');
+});
+
+test('Arcade: every level of every mode can be won by some slider setting', () => {
+  ['cricket', 'bin'].forEach((mode) => {
+    const L = Arcade.LIMITS[mode];
+    for (let lv = 0; lv < 3; lv += 1) {
+      let ok = false;
+      for (let a = L.angle.min; a <= L.angle.max && !ok; a += L.angle.step) {
+        for (let v = L.speed.min; v <= L.speed.max + 1e-9 && !ok; v += L.speed.step) {
+          if (Arcade.simulate(mode, lv, a, v).win) ok = true;
+        }
+      }
+      assert.ok(ok, `${mode} level ${lv + 1} unwinnable`);
+    }
+  });
+});
+
 console.log(`\nTotal passed: ${passed}\n`);
 
 // 5. Fun Way, Grandfather Clock & Foucault Pendulum
@@ -210,4 +285,20 @@ test('Foucault Pendulum: Kolkata (22.6° N) and Southern Hemisphere (-45°) foll
   const sh = FoucaultMod.compute({ latitude: -45, simHours: 10 });
   assert.ok(Math.abs(kol.precessionRate - 5.78) < 0.1);
   assert.ok(sh.precessionRate < 0);
+});
+
+test("Ohm's Law Fuse Game: blows above maxI and wins inside safe zone", () => {
+  const safe = Ohm.evaluateFuse({ voltage: 12, resistance: 15, switchClosed: true }, 0); // 0.80 A
+  const blown = Ohm.evaluateFuse({ voltage: 12, resistance: 8, switchClosed: true }, 0); // 1.50 A > 1.00 A
+  assert.strictEqual(safe.win, true);
+  assert.strictEqual(blown.blown, true);
+});
+
+test("Ohm's Law Sleepy Robot Game: wakes at 12 W, snores when low, overheats when high", () => {
+  const happy = Ohm.evaluateRobot({ voltage: 12, resistance: 12, switchClosed: true }, 0); // 12 W
+  const sleepy = Ohm.evaluateRobot({ voltage: 6, resistance: 20, switchClosed: true }, 0); // 1.8 W
+  const hot = Ohm.evaluateRobot({ voltage: 24, resistance: 10, switchClosed: true }, 0); // 57.6 W
+  assert.strictEqual(happy.win, true);
+  assert.strictEqual(sleepy.status, 'sleepy');
+  assert.strictEqual(hot.status, 'overheat');
 });

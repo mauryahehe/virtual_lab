@@ -5,10 +5,7 @@ An offline-first, zero-login interactive physics lab built for **PromptWars (Goo
 - **Live Demo:** https://virtuallab-physicslab.vercel.app/
 - **Live Test Report:** https://virtuallab-physicslab.vercel.app/tests/report.html
 
-## Screenshots
 
-<!-- Replace the links below with your screenshot filenames or drag-and-drop images directly in GitHub -->
-[assets/hero-exhibit.png]
 
 ## How It Works
 
